@@ -24,6 +24,9 @@
 # 当前项目数据库文档
 - 参考 Notion Page ID: 4170ec7a4b9280e3aa01e4877dca6719
 
+# 当前项目菜单及权限文档
+- 参考 Notion Page ID: 42a0ec7a4b9280d5822cdc5a9f7060fb
+
 # graphify
 
 This project has a graphify knowledge graph at graphify-out/.
