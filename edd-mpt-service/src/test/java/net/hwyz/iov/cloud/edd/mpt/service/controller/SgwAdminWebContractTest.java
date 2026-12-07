@@ -9,6 +9,7 @@ import net.hwyz.iov.cloud.edd.sgw.api.service.SgwPublicationService;
 import net.hwyz.iov.cloud.edd.sgw.api.service.SgwRouteAdminService;
 import net.hwyz.iov.cloud.edd.sgw.api.service.SgwRuntimeService;
 import net.hwyz.iov.cloud.edd.sgw.api.service.SgwUpstreamService;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import net.hwyz.iov.cloud.edd.sgw.api.vo.request.RouteSaveRequest;
 import net.hwyz.iov.cloud.edd.sgw.api.vo.response.ConfigDiffItemVo;
@@ -212,6 +213,26 @@ class SgwAdminWebContractTest {
         mockMvc.perform(get("/sgw/publications/list"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.items[0].publicationId").value("p1"));
+    }
+
+    @Test
+    @DisplayName("认证授权策略凭据要求原样透传（EDD-SGW-DSN-CR-005）")
+    void authPolicyCredentialRequirementDelegates() throws Exception {
+        when(policyAdminService.create(eq("auth"), any()))
+                .thenReturn(ApiResponse.ok(Map.of("policyCode", "mobile-pay",
+                        "credentialRequirement", "TOKEN_AND_SIGNATURE")));
+
+        mockMvc.perform(post("/sgw/policies/auth").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"policyCode\":\"mobile-pay\",\"policyName\":\"支付\","
+                                + "\"accessMode\":\"AUTHENTICATED\","
+                                + "\"credentialRequirement\":\"TOKEN_AND_SIGNATURE\",\"enabled\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.credentialRequirement").value("TOKEN_AND_SIGNATURE"));
+
+        ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
+        verify(policyAdminService).create(eq("auth"), captor.capture());
+        JsonNode forwarded = (JsonNode) captor.getValue();
+        assertThat(forwarded.get("credentialRequirement").asText()).isEqualTo("TOKEN_AND_SIGNATURE");
     }
 
     @Test
