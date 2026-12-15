@@ -17,6 +17,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import net.hwyz.iov.cloud.framework.web.i18n.MessageUtils;
 
 /**
  * 参数配置 信息操作处理
@@ -73,7 +74,7 @@ public class SysConfigController extends BaseController {
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysConfig config) {
         if (!configService.checkConfigKeyUnique(config)) {
-            return error("新增参数'" + config.getConfigName() + "'失败，参数键名已存在");
+            return error(MessageUtils.resolve("mpt.config.add.exists", "新增参数'" + config.getConfigName() + "'失败，参数键名已存在", config.getConfigName()));
         }
         config.setCreateBy(SecurityUtils.getUsername());
         return toAjax(configService.insertConfig(config));
@@ -87,7 +88,7 @@ public class SysConfigController extends BaseController {
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysConfig config) {
         if (!configService.checkConfigKeyUnique(config)) {
-            return error("修改参数'" + config.getConfigName() + "'失败，参数键名已存在");
+            return error(MessageUtils.resolve("mpt.config.edit.exists", "修改参数'" + config.getConfigName() + "'失败，参数键名已存在", config.getConfigName()));
         }
         config.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(configService.updateConfig(config));

@@ -29,6 +29,11 @@ public class SysMenu extends BaseEntity {
     private String menuName;
 
     /**
+     * 菜单英文名（EDD-MPT-DSN-CR-003，为空回退中文）
+     */
+    private String menuNameEn;
+
+    /**
      * 父菜单名称
      */
     private String parentName;
@@ -111,14 +116,22 @@ public class SysMenu extends BaseEntity {
         this.menuId = menuId;
     }
 
-    @NotBlank(message = "菜单名称不能为空")
-    @Size(min = 0, max = 50, message = "菜单名称长度不能超过50个字符")
+    @NotBlank(message = "{validation.menu.name.notBlank}")
+    @Size(min = 0, max = 50, message = "{validation.menu.name.size}")
     public String getMenuName() {
         return menuName;
     }
 
     public void setMenuName(String menuName) {
         this.menuName = menuName;
+    }
+
+    public String getMenuNameEn() {
+        return menuNameEn;
+    }
+
+    public void setMenuNameEn(String menuNameEn) {
+        this.menuNameEn = menuNameEn;
     }
 
     public String getParentName() {
@@ -137,7 +150,7 @@ public class SysMenu extends BaseEntity {
         this.parentId = parentId;
     }
 
-    @NotNull(message = "显示顺序不能为空")
+    @NotNull(message = "{validation.orderNum.notNull}")
     public Integer getOrderNum() {
         return orderNum;
     }
@@ -146,7 +159,7 @@ public class SysMenu extends BaseEntity {
         this.orderNum = orderNum;
     }
 
-    @Size(min = 0, max = 200, message = "路由地址不能超过200个字符")
+    @Size(min = 0, max = 200, message = "{validation.menu.path.size}")
     public String getPath() {
         return path;
     }
@@ -155,7 +168,7 @@ public class SysMenu extends BaseEntity {
         this.path = path;
     }
 
-    @Size(min = 0, max = 200, message = "组件路径不能超过255个字符")
+    @Size(min = 0, max = 200, message = "{validation.menu.component.size}")
     public String getComponent() {
         return component;
     }
@@ -196,7 +209,7 @@ public class SysMenu extends BaseEntity {
         this.isCache = isCache;
     }
 
-    @NotBlank(message = "菜单类型不能为空")
+    @NotBlank(message = "{validation.menu.type.notBlank}")
     public String getMenuType() {
         return menuType;
     }
@@ -221,7 +234,7 @@ public class SysMenu extends BaseEntity {
         this.status = status;
     }
 
-    @Size(min = 0, max = 100, message = "权限标识长度不能超过100个字符")
+    @Size(min = 0, max = 100, message = "{validation.menu.perms.size}")
     public String getPerms() {
         return perms;
     }
@@ -251,6 +264,7 @@ public class SysMenu extends BaseEntity {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
                 .append("menuId", getMenuId())
                 .append("menuName", getMenuName())
+                .append("menuNameEn", getMenuNameEn())
                 .append("parentId", getParentId())
                 .append("orderNum", getOrderNum())
                 .append("path", getPath())

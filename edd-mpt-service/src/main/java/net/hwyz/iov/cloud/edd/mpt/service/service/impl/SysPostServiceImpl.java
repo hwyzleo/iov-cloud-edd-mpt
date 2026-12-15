@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import net.hwyz.iov.cloud.framework.web.i18n.MessageUtils;
 
 /**
  * 岗位信息 服务层处理
@@ -133,7 +134,7 @@ public class SysPostServiceImpl implements ISysPostService {
         for (Long postId : postIds) {
             SysPost post = selectPostById(postId);
             if (countUserPostById(postId) > 0) {
-                throw new ServiceException(String.format("%1$s已分配,不能删除", post.getPostName()));
+                throw new ServiceException(MessageUtils.resolve("mpt.post.delete.assigned", String.format("%1$s已分配,不能删除", post.getPostName()), post.getPostName()));
             }
         }
         return postMapper.deletePostByIds(postIds);

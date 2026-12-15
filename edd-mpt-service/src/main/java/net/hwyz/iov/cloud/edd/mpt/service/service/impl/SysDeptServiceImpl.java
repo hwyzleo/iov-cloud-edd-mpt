@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Collectors;
+import net.hwyz.iov.cloud.framework.web.i18n.MessageUtils;
 
 /**
  * 部门管理 服务实现
@@ -182,7 +183,7 @@ public class SysDeptServiceImpl implements ISysDeptService {
             dept.setDeptId(deptId);
             List<SysDept> depts = SpringUtil.getAopProxy(this).selectDeptList(dept);
             if (ArrayUtil.isEmpty(depts)) {
-                throw new ServiceException("没有权限访问部门数据！");
+                throw new ServiceException(MessageUtils.resolve("mpt.dept.noDataScope", "没有权限访问部门数据！"));
             }
         }
     }
@@ -198,7 +199,7 @@ public class SysDeptServiceImpl implements ISysDeptService {
         SysDept info = deptMapper.selectDeptById(dept.getParentId());
         // 如果父节点不为正常状态,则不允许新增子节点
         if (!UserConstants.DEPT_NORMAL.equals(info.getStatus())) {
-            throw new ServiceException("部门停用，不允许新增");
+            throw new ServiceException(MessageUtils.resolve("mpt.dept.disabled.create", "部门停用，不允许新增"));
         }
         dept.setAncestors(info.getAncestors() + "," + dept.getParentId());
         return deptMapper.insertDept(dept);

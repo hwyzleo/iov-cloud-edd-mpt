@@ -179,6 +179,15 @@ public interface ISysUserService {
     public int resetUserPwd(String userName, String password);
 
     /**
+     * 保存账号语言偏好（EDD-MPT-DSN-CR-003）
+     *
+     * @param userName 用户名
+     * @param lang     语言偏好（zh-CN/en-US）
+     * @return 结果
+     */
+    public boolean updateUserLang(String userName, String lang);
+
+    /**
      * 通过用户ID删除用户
      *
      * @param userId 用户ID

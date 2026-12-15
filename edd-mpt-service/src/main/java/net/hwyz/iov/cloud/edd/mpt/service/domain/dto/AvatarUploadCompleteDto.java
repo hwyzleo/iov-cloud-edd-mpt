@@ -16,7 +16,7 @@ public class AvatarUploadCompleteDto {
     /**
      * 申请上传凭证时返回的 uploadToken
      */
-    @NotBlank(message = "上传凭证不能为空")
+    @NotBlank(message = "{validation.uploadToken.notBlank}")
     private String uploadToken;
 
 }

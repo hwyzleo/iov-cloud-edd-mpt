@@ -10,11 +10,13 @@ import net.hwyz.iov.cloud.framework.security.util.SecurityUtils;
 import net.hwyz.iov.cloud.edd.mpt.api.constant.UserConstants;
 import net.hwyz.iov.cloud.edd.mpt.service.domain.SysMenu;
 import net.hwyz.iov.cloud.edd.mpt.service.service.ISysMenuService;
+import net.hwyz.iov.cloud.edd.mpt.service.util.I18nLocaleUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import net.hwyz.iov.cloud.framework.web.i18n.MessageUtils;
 
 /**
  * 菜单信息
@@ -54,6 +56,8 @@ public class SysMenuController extends BaseController {
     public AjaxResult treeselect(SysMenu menu) {
         Long userId = SecurityUtils.getUserId();
         List<SysMenu> menus = menuService.selectMenuList(menu, userId);
+        // EDD-MPT-DSN-CR-003：下拉树按当前语言返回菜单名
+        I18nLocaleUtils.localizeMenuTree(menus);
         return success(menuService.buildMenuTreeSelect(menus));
     }
 
@@ -64,6 +68,7 @@ public class SysMenuController extends BaseController {
     public AjaxResult roleMenuTreeselect(@PathVariable("roleId") Long roleId) {
         Long userId = SecurityUtils.getUserId();
         List<SysMenu> menus = menuService.selectMenuList(userId);
+        I18nLocaleUtils.localizeMenuTree(menus);
         AjaxResult ajax = AjaxResult.success();
         ajax.put("checkedKeys", menuService.selectMenuListByRoleId(roleId));
         ajax.put("menus", menuService.buildMenuTreeSelect(menus));
@@ -78,9 +83,9 @@ public class SysMenuController extends BaseController {
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysMenu menu) {
         if (!menuService.checkMenuNameUnique(menu)) {
-            return error("新增菜单'" + menu.getMenuName() + "'失败，菜单名称已存在");
+            return error(MessageUtils.resolve("mpt.menu.add.exists", "新增菜单'" + menu.getMenuName() + "'失败，菜单名称已存在", menu.getMenuName()));
         } else if (UserConstants.YES_FRAME.equals(menu.getIsFrame()) && !StrUtil.isHttp(menu.getPath())) {
-            return error("新增菜单'" + menu.getMenuName() + "'失败，地址必须以http(s)://开头");
+            return error(MessageUtils.resolve("mpt.menu.add.invalidUrl", "新增菜单'" + menu.getMenuName() + "'失败，地址必须以http(s)://开头", menu.getMenuName()));
         }
         menu.setCreateBy(SecurityUtils.getUsername());
         return toAjax(menuService.insertMenu(menu));
@@ -94,11 +99,11 @@ public class SysMenuController extends BaseController {
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysMenu menu) {
         if (!menuService.checkMenuNameUnique(menu)) {
-            return error("修改菜单'" + menu.getMenuName() + "'失败，菜单名称已存在");
+            return error(MessageUtils.resolve("mpt.menu.edit.exists", "修改菜单'" + menu.getMenuName() + "'失败，菜单名称已存在", menu.getMenuName()));
         } else if (UserConstants.YES_FRAME.equals(menu.getIsFrame()) && !StrUtil.isHttp(menu.getPath())) {
-            return error("修改菜单'" + menu.getMenuName() + "'失败，地址必须以http(s)://开头");
+            return error(MessageUtils.resolve("mpt.menu.edit.invalidUrl", "修改菜单'" + menu.getMenuName() + "'失败，地址必须以http(s)://开头", menu.getMenuName()));
         } else if (menu.getMenuId().equals(menu.getParentId())) {
-            return error("修改菜单'" + menu.getMenuName() + "'失败，上级菜单不能选择自己");
+            return error(MessageUtils.resolve("mpt.menu.edit.parentSelf", "修改菜单'" + menu.getMenuName() + "'失败，上级菜单不能选择自己", menu.getMenuName()));
         }
         menu.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(menuService.updateMenu(menu));
@@ -112,7 +117,7 @@ public class SysMenuController extends BaseController {
     @DeleteMapping("/{menuId}")
     public AjaxResult remove(@PathVariable("menuId") Long menuId) {
         if (menuService.hasChildByMenuId(menuId)) {
-            return warn("存在子菜单,不允许删除");
+            return warn(MessageUtils.resolve("mpt.menu.hasChildren", "存在子菜单,不允许删除"));
         }
         return toAjax(menuService.deleteMenuById(menuId));
     }
@@ -126,6 +131,8 @@ public class SysMenuController extends BaseController {
     public AjaxResult getRouters() {
         Long userId = SecurityUtils.getUserId();
         List<SysMenu> menus = menuService.selectMenuTreeByUserId(userId);
+        // EDD-MPT-DSN-CR-003：路由菜单名按当前语言返回（英文缺省回退中文）
+        I18nLocaleUtils.localizeMenuTree(menus);
         return success(menuService.buildMenus(menus));
     }
 }

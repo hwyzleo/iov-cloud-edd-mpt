@@ -20,22 +20,22 @@ public class AvatarUploadTicketDto {
     /**
      * 原始文件名，去空白后非空且不超过 255 字符
      */
-    @NotBlank(message = "原始文件名不能为空")
-    @Size(max = 255, message = "原始文件名长度不能超过 255 字符")
+    @NotBlank(message = "{validation.filename.notBlank}")
+    @Size(max = 255, message = "{validation.filename.size}")
     private String originalFilename;
 
     /**
      * 声明 MIME，服务层限定 image/jpeg、image/png、image/webp
      */
-    @NotBlank(message = "图片 MIME 类型不能为空")
+    @NotBlank(message = "{validation.image.mime.notBlank}")
     private String contentType;
 
     /**
      * 声明大小，1 ≤ size ≤ 10 MiB
      */
-    @NotNull(message = "图片大小不能为空")
-    @Min(value = 1, message = "图片大小必须在 1 字节至 10 MiB 之间")
-    @Max(value = 10485760, message = "图片大小必须在 1 字节至 10 MiB 之间")
+    @NotNull(message = "{validation.image.size.notNull}")
+    @Min(value = 1, message = "{validation.image.size.range}")
+    @Max(value = 10485760, message = "{validation.image.size.range}")
     private Long size;
 
 }

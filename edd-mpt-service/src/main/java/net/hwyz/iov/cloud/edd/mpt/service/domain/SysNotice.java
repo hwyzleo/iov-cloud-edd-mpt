@@ -53,9 +53,9 @@ public class SysNotice extends BaseEntity {
         this.noticeTitle = noticeTitle;
     }
 
-    @Xss(message = "公告标题不能包含脚本字符")
-    @NotBlank(message = "公告标题不能为空")
-    @Size(min = 0, max = 50, message = "公告标题不能超过50个字符")
+    @Xss(message = "{validation.notice.title.xss}")
+    @NotBlank(message = "{validation.notice.title.notBlank}")
+    @Size(min = 0, max = 50, message = "{validation.notice.title.size}")
     public String getNoticeTitle() {
         return noticeTitle;
     }

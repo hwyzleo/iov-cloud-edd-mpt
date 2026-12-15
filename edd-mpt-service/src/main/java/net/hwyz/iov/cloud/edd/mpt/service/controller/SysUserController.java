@@ -33,6 +33,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import net.hwyz.iov.cloud.framework.web.i18n.MessageUtils;
 
 /**
  * 用户信息
@@ -109,7 +110,7 @@ public class SysUserController extends BaseController {
     public ApiResponse<LoginUser> info(@PathVariable("username") String username) {
         SysUser sysUser = userService.selectUserByUserName(username);
         if (ObjUtil.isNull(sysUser)) {
-            return ApiResponse.fail("用户名或密码错误");
+            return ApiResponse.fail(MessageUtils.resolve("mpt.user.login.badCredentials", "用户名或密码错误"));
         }
         // 角色集合
         Set<String> roles = permissionService.getRolePermission(sysUser);
@@ -126,10 +127,10 @@ public class SysUserController extends BaseController {
     public ApiResponse<Boolean> register(@RequestBody SysUser sysUser) {
         String username = sysUser.getUserName();
         if (!("true".equals(configService.selectConfigByKey("sys.account.registerUser")))) {
-            return ApiResponse.fail("当前系统没有开启注册功能！");
+            return ApiResponse.fail(MessageUtils.resolve("mpt.user.register.disabled", "当前系统没有开启注册功能！"));
         }
         if (!userService.checkUserNameUnique(sysUser)) {
-            return ApiResponse.fail("保存用户'" + username + "'失败，注册账号已存在");
+            return ApiResponse.fail(MessageUtils.resolve("mpt.user.register.exists", "保存用户'" + username + "'失败，注册账号已存在", username));
         }
         return ApiResponse.ok(userService.registerUser(sysUser));
     }
@@ -152,6 +153,10 @@ public class SysUserController extends BaseController {
     public AjaxResult getInfo() {
         LoginUser loginUser = SecurityUtils.getLoginUser();
         SysUser user = loginUser.getSysUser();
+        // EDD-MPT-DSN-CR-003：旧会话无 lang 时回退默认中文
+        if (user.getLang() == null || user.getLang().isBlank()) {
+            user.setLang("zh-CN");
+        }
         // 角色集合
         Set<String> roles = permissionService.getRolePermission(user);
         // 权限集合
@@ -197,11 +202,11 @@ public class SysUserController extends BaseController {
         deptService.checkDeptDataScope(user.getDeptId());
         roleService.checkRoleDataScope(user.getRoleIds());
         if (!userService.checkUserNameUnique(user)) {
-            return error("新增用户'" + user.getUserName() + "'失败，登录账号已存在");
+            return error(MessageUtils.resolve("mpt.user.add.nameExists", "新增用户'" + user.getUserName() + "'失败，登录账号已存在", user.getUserName()));
         } else if (StrUtil.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(user)) {
-            return error("新增用户'" + user.getUserName() + "'失败，手机号码已存在");
+            return error(MessageUtils.resolve("mpt.user.add.phoneExists", "新增用户'" + user.getUserName() + "'失败，手机号码已存在", user.getUserName()));
         } else if (StrUtil.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(user)) {
-            return error("新增用户'" + user.getUserName() + "'失败，邮箱账号已存在");
+            return error(MessageUtils.resolve("mpt.user.add.emailExists", "新增用户'" + user.getUserName() + "'失败，邮箱账号已存在", user.getUserName()));
         }
         user.setCreateBy(SecurityUtils.getUsername());
         user.setPassword(SecurityUtils.encryptPassword(user.getPassword()));
@@ -220,11 +225,11 @@ public class SysUserController extends BaseController {
         deptService.checkDeptDataScope(user.getDeptId());
         roleService.checkRoleDataScope(user.getRoleIds());
         if (!userService.checkUserNameUnique(user)) {
-            return error("修改用户'" + user.getUserName() + "'失败，登录账号已存在");
+            return error(MessageUtils.resolve("mpt.user.edit.nameExists", "修改用户'" + user.getUserName() + "'失败，登录账号已存在", user.getUserName()));
         } else if (StrUtil.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(user)) {
-            return error("修改用户'" + user.getUserName() + "'失败，手机号码已存在");
+            return error(MessageUtils.resolve("mpt.user.edit.phoneExists", "修改用户'" + user.getUserName() + "'失败，手机号码已存在", user.getUserName()));
         } else if (StrUtil.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(user)) {
-            return error("修改用户'" + user.getUserName() + "'失败，邮箱账号已存在");
+            return error(MessageUtils.resolve("mpt.user.edit.emailExists", "修改用户'" + user.getUserName() + "'失败，邮箱账号已存在", user.getUserName()));
         }
         user.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(userService.updateUser(user));
@@ -238,7 +243,7 @@ public class SysUserController extends BaseController {
     @DeleteMapping("/{userIds}")
     public AjaxResult remove(@PathVariable Long[] userIds) {
         if (ArrayUtils.contains(userIds, SecurityUtils.getUserId())) {
-            return error("当前用户不能删除");
+            return error(MessageUtils.resolve("mpt.user.delete.current", "当前用户不能删除"));
         }
         return toAjax(userService.deleteUserByIds(userIds));
     }

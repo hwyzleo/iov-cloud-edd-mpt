@@ -14,6 +14,7 @@ import net.hwyz.iov.cloud.framework.security.util.SecurityUtils;
 import net.hwyz.iov.cloud.edd.mpt.api.domain.SysDictData;
 import net.hwyz.iov.cloud.edd.mpt.service.service.ISysDictDataService;
 import net.hwyz.iov.cloud.edd.mpt.service.service.ISysDictTypeService;
+import net.hwyz.iov.cloud.edd.mpt.service.util.I18nLocaleUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -70,7 +71,8 @@ public class SysDictDataController extends BaseController {
         if (ObjUtil.isNull(data)) {
             data = new ArrayList<SysDictData>();
         }
-        return success(data);
+        // EDD-MPT-DSN-CR-003：运行时字典标签按当前语言返回（英文缺省回退中文）
+        return success(I18nLocaleUtils.localizeDictData(data));
     }
 
     /**

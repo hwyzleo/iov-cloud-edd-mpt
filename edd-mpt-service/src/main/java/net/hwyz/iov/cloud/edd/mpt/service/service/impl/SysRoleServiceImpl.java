@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import net.hwyz.iov.cloud.framework.web.i18n.MessageUtils;
 
 /**
  * 角色 业务层处理
@@ -165,7 +166,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
     @Override
     public void checkRoleAllowed(SysRole role) {
         if (ObjUtil.isNotNull(role.getRoleId()) && role.isAdmin()) {
-            throw new ServiceException("不允许操作超级管理员角色");
+            throw new ServiceException(MessageUtils.resolve("mpt.role.superAdmin.forbidden", "不允许操作超级管理员角色"));
         }
     }
 
@@ -182,7 +183,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
                 role.setRoleId(roleId);
                 List<SysRole> roles = SpringUtil.getAopProxy(this).selectRoleList(role);
                 if (ArrayUtil.isEmpty(roles)) {
-                    throw new ServiceException("没有权限访问角色数据！");
+                    throw new ServiceException(MessageUtils.resolve("mpt.role.noDataScope", "没有权限访问角色数据！"));
                 }
             }
         }
@@ -329,7 +330,7 @@ public class SysRoleServiceImpl implements ISysRoleService {
             checkRoleDataScope(roleId);
             SysRole role = selectRoleById(roleId);
             if (countUserRoleByRoleId(roleId) > 0) {
-                throw new ServiceException(String.format("%1$s已分配,不能删除", role.getRoleName()));
+                throw new ServiceException(MessageUtils.resolve("mpt.role.delete.assigned", String.format("%1$s已分配,不能删除", role.getRoleName()), role.getRoleName()));
             }
         }
         // 删除角色与菜单关联

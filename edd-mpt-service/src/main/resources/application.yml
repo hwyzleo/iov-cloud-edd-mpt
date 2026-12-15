@@ -12,3 +12,12 @@ mpt:
     upload:
       # 头像上传凭证绑定有效期（秒），不得短于 EDD-OSS 预签名有效期（EDD-MPT-DSN-CR-001 §3.2）
       bind-ttl-seconds: ${MPT_AVATAR_UPLOAD_BIND_TTL_SECONDS:1800}
+
+# 门户多语言消息源（EDD-MPT-DSN-CR-003）：框架语言包 + MPT 业务语言包
+framework:
+  web:
+    i18n:
+      basenames:
+        - messages
+        - mpt-messages
+      default-locale: zh-CN

@@ -35,6 +35,12 @@ public class SysDictData extends BaseEntity {
     private String dictLabel;
 
     /**
+     * 字典标签英文（EDD-MPT-DSN-CR-003，为空回退中文）
+     */
+    @Excel(name = "字典标签英文")
+    private String dictLabelEn;
+
+    /**
      * 字典键值
      */
     @Excel(name = "字典键值")
@@ -84,8 +90,8 @@ public class SysDictData extends BaseEntity {
         this.dictSort = dictSort;
     }
 
-    @NotBlank(message = "字典标签不能为空")
-    @Size(min = 0, max = 100, message = "字典标签长度不能超过100个字符")
+    @NotBlank(message = "{validation.dictData.label.notBlank}")
+    @Size(min = 0, max = 100, message = "{validation.dictData.label.size}")
     public String getDictLabel() {
         return dictLabel;
     }
@@ -94,8 +100,17 @@ public class SysDictData extends BaseEntity {
         this.dictLabel = dictLabel;
     }
 
-    @NotBlank(message = "字典键值不能为空")
-    @Size(min = 0, max = 100, message = "字典键值长度不能超过100个字符")
+    @Size(min = 0, max = 100, message = "{validation.dictData.labelEn.size}")
+    public String getDictLabelEn() {
+        return dictLabelEn;
+    }
+
+    public void setDictLabelEn(String dictLabelEn) {
+        this.dictLabelEn = dictLabelEn;
+    }
+
+    @NotBlank(message = "{validation.dictData.value.notBlank}")
+    @Size(min = 0, max = 100, message = "{validation.dictData.value.size}")
     public String getDictValue() {
         return dictValue;
     }
@@ -104,8 +119,8 @@ public class SysDictData extends BaseEntity {
         this.dictValue = dictValue;
     }
 
-    @NotBlank(message = "字典类型不能为空")
-    @Size(min = 0, max = 100, message = "字典类型长度不能超过100个字符")
+    @NotBlank(message = "{validation.dictType.type.notBlank}")
+    @Size(min = 0, max = 100, message = "{validation.dictData.type.size}")
     public String getDictType() {
         return dictType;
     }
@@ -114,7 +129,7 @@ public class SysDictData extends BaseEntity {
         this.dictType = dictType;
     }
 
-    @Size(min = 0, max = 100, message = "样式属性长度不能超过100个字符")
+    @Size(min = 0, max = 100, message = "{validation.dictData.cssClass.size}")
     public String getCssClass() {
         return cssClass;
     }
@@ -157,6 +172,7 @@ public class SysDictData extends BaseEntity {
                 .append("dictCode", getDictCode())
                 .append("dictSort", getDictSort())
                 .append("dictLabel", getDictLabel())
+                .append("dictLabelEn", getDictLabelEn())
                 .append("dictValue", getDictValue())
                 .append("dictType", getDictType())
                 .append("cssClass", getCssClass())

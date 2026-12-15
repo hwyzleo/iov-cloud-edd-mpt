@@ -17,6 +17,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import net.hwyz.iov.cloud.framework.web.i18n.MessageUtils;
 
 /**
  * 岗位信息操作处理
@@ -66,9 +67,9 @@ public class SysPostController extends BaseController {
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysPost post) {
         if (!postService.checkPostNameUnique(post)) {
-            return error("新增岗位'" + post.getPostName() + "'失败，岗位名称已存在");
+            return error(MessageUtils.resolve("mpt.post.add.nameExists", "新增岗位'" + post.getPostName() + "'失败，岗位名称已存在", post.getPostName()));
         } else if (!postService.checkPostCodeUnique(post)) {
-            return error("新增岗位'" + post.getPostName() + "'失败，岗位编码已存在");
+            return error(MessageUtils.resolve("mpt.post.add.codeExists", "新增岗位'" + post.getPostName() + "'失败，岗位编码已存在", post.getPostName()));
         }
         post.setCreateBy(SecurityUtils.getUsername());
         return toAjax(postService.insertPost(post));
@@ -82,9 +83,9 @@ public class SysPostController extends BaseController {
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysPost post) {
         if (!postService.checkPostNameUnique(post)) {
-            return error("修改岗位'" + post.getPostName() + "'失败，岗位名称已存在");
+            return error(MessageUtils.resolve("mpt.post.edit.nameExists", "修改岗位'" + post.getPostName() + "'失败，岗位名称已存在", post.getPostName()));
         } else if (!postService.checkPostCodeUnique(post)) {
-            return error("修改岗位'" + post.getPostName() + "'失败，岗位编码已存在");
+            return error(MessageUtils.resolve("mpt.post.edit.codeExists", "修改岗位'" + post.getPostName() + "'失败，岗位编码已存在", post.getPostName()));
         }
         post.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(postService.updatePost(post));

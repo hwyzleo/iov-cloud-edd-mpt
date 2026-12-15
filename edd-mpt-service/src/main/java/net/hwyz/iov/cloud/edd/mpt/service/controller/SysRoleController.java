@@ -22,6 +22,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import net.hwyz.iov.cloud.framework.web.i18n.MessageUtils;
 
 /**
  * 角色信息
@@ -75,9 +76,9 @@ public class SysRoleController extends BaseController {
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysRole role) {
         if (!roleService.checkRoleNameUnique(role)) {
-            return error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
+            return error(MessageUtils.resolve("mpt.role.add.nameExists", "新增角色'" + role.getRoleName() + "'失败，角色名称已存在", role.getRoleName()));
         } else if (!roleService.checkRoleKeyUnique(role)) {
-            return error("新增角色'" + role.getRoleName() + "'失败，角色权限已存在");
+            return error(MessageUtils.resolve("mpt.role.add.keyExists", "新增角色'" + role.getRoleName() + "'失败，角色权限已存在", role.getRoleName()));
         }
         role.setCreateBy(SecurityUtils.getUsername());
         return toAjax(roleService.insertRole(role));
@@ -94,9 +95,9 @@ public class SysRoleController extends BaseController {
         roleService.checkRoleAllowed(role);
         roleService.checkRoleDataScope(role.getRoleId());
         if (!roleService.checkRoleNameUnique(role)) {
-            return error("修改角色'" + role.getRoleName() + "'失败，角色名称已存在");
+            return error(MessageUtils.resolve("mpt.role.edit.nameExists", "修改角色'" + role.getRoleName() + "'失败，角色名称已存在", role.getRoleName()));
         } else if (!roleService.checkRoleKeyUnique(role)) {
-            return error("修改角色'" + role.getRoleName() + "'失败，角色权限已存在");
+            return error(MessageUtils.resolve("mpt.role.edit.keyExists", "修改角色'" + role.getRoleName() + "'失败，角色权限已存在", role.getRoleName()));
         }
         role.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(roleService.updateRole(role));

@@ -37,7 +37,7 @@ public class SgwRemoteErrorDecoder implements ErrorDecoder {
             status = HttpStatus.BAD_GATEWAY;
         }
         String code = "SGW-503001";
-        String message = "服务网关调用失败";
+        String message = "{validation.sgw.callFailed}";
         if (response.body() != null) {
             try (java.io.InputStream inputStream = response.body().asInputStream()) {
                 byte[] bytes = Util.toByteArray(inputStream);

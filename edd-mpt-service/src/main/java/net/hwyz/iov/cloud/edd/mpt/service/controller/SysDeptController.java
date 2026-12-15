@@ -16,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import net.hwyz.iov.cloud.framework.web.i18n.MessageUtils;
 
 /**
  * 部门信息
@@ -67,7 +68,7 @@ public class SysDeptController extends BaseController {
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysDept dept) {
         if (!deptService.checkDeptNameUnique(dept)) {
-            return error("新增部门'" + dept.getDeptName() + "'失败，部门名称已存在");
+            return error(MessageUtils.resolve("mpt.dept.add.exists", "新增部门'" + dept.getDeptName() + "'失败，部门名称已存在", dept.getDeptName()));
         }
         dept.setCreateBy(SecurityUtils.getUsername());
         return toAjax(deptService.insertDept(dept));
@@ -83,11 +84,11 @@ public class SysDeptController extends BaseController {
         Long deptId = dept.getDeptId();
         deptService.checkDeptDataScope(deptId);
         if (!deptService.checkDeptNameUnique(dept)) {
-            return error("修改部门'" + dept.getDeptName() + "'失败，部门名称已存在");
+            return error(MessageUtils.resolve("mpt.dept.edit.exists", "修改部门'" + dept.getDeptName() + "'失败，部门名称已存在", dept.getDeptName()));
         } else if (dept.getParentId().equals(deptId)) {
-            return error("修改部门'" + dept.getDeptName() + "'失败，上级部门不能是自己");
+            return error(MessageUtils.resolve("mpt.dept.edit.parentSelf", "修改部门'" + dept.getDeptName() + "'失败，上级部门不能是自己", dept.getDeptName()));
         } else if (StrUtil.equals(MptUserConstants.DEPT_DISABLE, dept.getStatus()) && deptService.selectNormalChildrenDeptById(deptId) > 0) {
-            return error("该部门包含未停用的子部门！");
+            return error(MessageUtils.resolve("mpt.dept.hasActiveChildren", "该部门包含未停用的子部门！"));
         }
         dept.setUpdateBy(SecurityUtils.getUsername());
         return toAjax(deptService.updateDept(dept));
@@ -101,10 +102,10 @@ public class SysDeptController extends BaseController {
     @DeleteMapping("/{deptId}")
     public AjaxResult remove(@PathVariable Long deptId) {
         if (deptService.hasChildByDeptId(deptId)) {
-            return warn("存在下级部门,不允许删除");
+            return warn(MessageUtils.resolve("mpt.dept.hasChildren", "存在下级部门,不允许删除"));
         }
         if (deptService.checkDeptExistUser(deptId)) {
-            return warn("部门存在用户,不允许删除");
+            return warn(MessageUtils.resolve("mpt.dept.hasUsers", "部门存在用户,不允许删除"));
         }
         deptService.checkDeptDataScope(deptId);
         return toAjax(deptService.deleteDeptById(deptId));

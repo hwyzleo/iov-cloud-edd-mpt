@@ -70,7 +70,8 @@ class SysUserAvatarMigrationIT {
 
             assertThat(columnLength("avatar")).isEqualTo(500L);
             // EDD-MPT-DSN-CR-002（V9）在 sys_user 上新增 employee_id 与 pwd_reset_required，列数 19 → 21
-            assertThat(columnCount()).isEqualTo(21);
+            // EDD-MPT-DSN-CR-003（V32）在 sys_user 上新增 lang，列数 21 → 22
+            assertThat(columnCount()).isEqualTo(22);
             assertThat(columnComment("avatar")).isEqualTo("头像地址");
             // 迁移全部应用：最新已应用版本与 db/migration 中最大版本一致（避免每次新增迁移都要改断言）
             assertThat(appliedVersion()).isEqualTo(latestMigrationVersion());
