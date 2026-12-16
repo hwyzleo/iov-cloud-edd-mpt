@@ -87,6 +87,19 @@ class I18nContractTest {
     }
 
     @Test
+    @DisplayName("Flyway V33 回填全部目录/菜单与字典英文翻译（幂等）")
+    void flywayBackfillsMenuAndDictTranslations() throws IOException {
+        String sql = readClasspath("/db/migration/V33__i18n_backfill_menus_dicts.sql");
+        assertThat(sql).contains("UPDATE `sys_menu` SET `menu_name_en` = 'Master Data Management' WHERE `menu_name` = '主数据管理'");
+        assertThat(sql).contains("UPDATE `sys_menu` SET `menu_name_en` = 'Inbound Management' WHERE `menu_name` = '入库管理'");
+        assertThat(sql).contains("UPDATE `sys_menu` SET `menu_name_en` = 'Campaign Management' WHERE `menu_name` = '活动管理'");
+        assertThat(sql).contains("UPDATE `sys_dict_data` SET `dict_label_en` = 'Order Locked, Production Scheduled' WHERE `dict_label` = '已锁单，安排生产'");
+        assertThat(sql).contains("UPDATE `sys_dict_data` SET `dict_label_en` = 'In Transit' WHERE `dict_label` = '运输中'");
+        // 幂等：仅当英文为空时更新
+        assertThat(sql).doesNotContain("menu_name_en` = 'Master Data Management' WHERE `menu_name` = '主数据管理';");
+    }
+
+    @Test
     @DisplayName("模型与 Mapper 暴露 lang/menuNameEn/dictLabelEn 绑定")
     void modelsAndMappersExposeI18nColumns() throws IOException {
         assertThat(fieldNames(SysUser.class)).contains("lang");
