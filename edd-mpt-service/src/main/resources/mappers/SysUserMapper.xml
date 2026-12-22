@@ -10,6 +10,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="employeeId"   column="employee_id"  />
         <result property="pwdResetRequired" column="pwd_reset_required" />
         <result property="lang" column="lang" />
+        <result property="timezone" column="timezone" />
         <result property="userName"     column="user_name"    />
         <result property="nickName"     column="nick_name"    />
         <result property="email"        column="email"        />
@@ -50,7 +51,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 	
 	<sql id="selectUserVo">
-        select u.user_id, u.dept_id, u.employee_id, u.pwd_reset_required, u.lang, u.user_name, u.nick_name, u.email, u.avatar, u.phonenumber, u.password, u.sex, u.status, u.del_flag, u.login_ip, u.login_date, u.create_by, u.create_time, u.remark, 
+        select u.user_id, u.dept_id, u.employee_id, u.pwd_reset_required, u.lang, u.timezone, u.user_name, u.nick_name, u.email, u.avatar, u.phonenumber, u.password, u.sex, u.status, u.del_flag, u.login_ip, u.login_date, u.create_by, u.create_time, u.remark, 
         d.dept_id, d.parent_id, d.ancestors, d.dept_name, d.order_num, d.leader, d.status as dept_status,
         r.role_id, r.role_name, r.role_key, r.role_sort, r.data_scope, r.status as role_status
         from sys_user u
@@ -152,6 +153,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
  			<if test="employeeId != null">employee_id,</if>
  			<if test="pwdResetRequired != null">pwd_reset_required,</if>
  			<if test="lang != null and lang != ''">lang,</if>
+ 			<if test="timezone != null and timezone != ''">timezone,</if>
  			<if test="userName != null and userName != ''">user_name,</if>
  			<if test="nickName != null and nickName != ''">nick_name,</if>
  			<if test="email != null and email != ''">email,</if>
@@ -169,6 +171,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
  			<if test="employeeId != null">#{employeeId},</if>
  			<if test="pwdResetRequired != null">#{pwdResetRequired},</if>
  			<if test="lang != null and lang != ''">#{lang},</if>
+ 			<if test="timezone != null and timezone != ''">#{timezone},</if>
  			<if test="userName != null and userName != ''">#{userName},</if>
  			<if test="nickName != null and nickName != ''">#{nickName},</if>
  			<if test="email != null and email != ''">#{email},</if>
@@ -190,6 +193,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
  			<if test="employeeId != null">employee_id = #{employeeId},</if>
  			<if test="pwdResetRequired != null">pwd_reset_required = #{pwdResetRequired},</if>
  			<if test="lang != null and lang != ''">lang = #{lang},</if>
+ 			<if test="timezone != null and timezone != ''">timezone = #{timezone},</if>
  			<if test="userName != null and userName != ''">user_name = #{userName},</if>
  			<if test="nickName != null and nickName != ''">nick_name = #{nickName},</if>
  			<if test="email != null ">email = #{email},</if>
@@ -232,6 +236,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
 	<update id="updateUserLang">
 		update sys_user set lang = #{lang} where user_name = #{userName} and del_flag = '0'
+	</update>
+
+	<update id="updateUserTimezone">
+		update sys_user set timezone = #{timezone} where user_name = #{userName} and del_flag = '0'
 	</update>
 
 	<select id="selectUserByEmployeeId" parameterType="Long" resultMap="SysUserResult">

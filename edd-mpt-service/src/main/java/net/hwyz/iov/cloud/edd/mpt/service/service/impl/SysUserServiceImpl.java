@@ -381,6 +381,18 @@ public class SysUserServiceImpl implements ISysUserService {
     }
 
     /**
+     * 保存账号时区偏好（EDD-MPT-DSN-CR-004）
+     *
+     * @param userName 用户名
+     * @param timezone 时区偏好（IANA）
+     * @return 结果
+     */
+    @Override
+    public boolean updateUserTimezone(String userName, String timezone) {
+        return userMapper.updateUserTimezone(userName, timezone) > 0;
+    }
+
+    /**
      * 新增用户角色信息
      *
      * @param user 用户对象

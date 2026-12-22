@@ -99,6 +99,15 @@ public interface SysUserMapper
     public int updateUserLang(@Param("userName") String userName, @Param("lang") String lang);
 
     /**
+     * 保存账号时区偏好（EDD-MPT-DSN-CR-004）
+     *
+     * @param userName 用户名
+     * @param timezone 时区偏好（IANA）
+     * @return 结果
+     */
+    public int updateUserTimezone(@Param("userName") String userName, @Param("timezone") String timezone);
+
+    /**
      * 通过用户ID删除用户
      * 
      * @param userId 用户ID

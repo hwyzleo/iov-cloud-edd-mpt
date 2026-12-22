@@ -13,10 +13,12 @@ import net.hwyz.iov.cloud.edd.mpt.api.domain.SysUser;
 import net.hwyz.iov.cloud.edd.mpt.api.model.LoginUser;
 import net.hwyz.iov.cloud.edd.mpt.service.domain.dto.AvatarUploadCompleteDto;
 import net.hwyz.iov.cloud.edd.mpt.service.domain.dto.UserLangDto;
+import net.hwyz.iov.cloud.edd.mpt.service.domain.dto.UserTimezoneDto;
 import net.hwyz.iov.cloud.edd.mpt.service.domain.dto.AvatarUploadTicketDto;
 import net.hwyz.iov.cloud.edd.mpt.service.domain.vo.AvatarUploadCompleteVo;
 import net.hwyz.iov.cloud.edd.mpt.service.service.IProfileAvatarService;
 import net.hwyz.iov.cloud.edd.mpt.service.util.I18nLocaleUtils;
+import net.hwyz.iov.cloud.edd.mpt.service.util.TimezoneUtils;
 import net.hwyz.iov.cloud.edd.mpt.service.service.ISysUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -71,6 +73,13 @@ public class SysProfileController extends BaseController {
             }
             currentUser.setLang(user.getLang());
         }
+        // EDD-MPT-DSN-CR-004：复用 profile 更新接口保存时区偏好（可选字段）
+        if (StrUtil.isNotEmpty(user.getTimezone())) {
+            if (!TimezoneUtils.isValidTimezone(user.getTimezone())) {
+                return error(MessageUtils.resolve("mpt.profile.timezone.unsupported", "时区仅支持 IANA 时区标识（如 Asia/Shanghai）"));
+            }
+            currentUser.setTimezone(user.getTimezone());
+        }
         if (StrUtil.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(currentUser)) {
             return error(MessageUtils.resolve("mpt.profile.edit.phoneExists", "修改用户'" + loginUser.getUsername() + "'失败，手机号码已存在", loginUser.getUsername()));
         }
@@ -95,6 +104,23 @@ public class SysProfileController extends BaseController {
             return error(MessageUtils.resolve("mpt.profile.lang.error", "保存语言偏好异常，请联系管理员"));
         }
         loginUser.getSysUser().setLang(dto.getLang());
+        tokenService.setLoginUser(loginUser);
+        return success();
+    }
+
+    /**
+     * 保存账号时区偏好（EDD-MPT-DSN-CR-004）
+     */
+    @PutMapping("/timezone")
+    public AjaxResult updateTimezone(@Valid @RequestBody UserTimezoneDto dto) {
+        if (!TimezoneUtils.isValidTimezone(dto.getTimezone())) {
+            return error(MessageUtils.resolve("mpt.profile.timezone.unsupported", "时区仅支持 IANA 时区标识（如 Asia/Shanghai）"));
+        }
+        LoginUser loginUser = SecurityUtils.getLoginUser();
+        if (!userService.updateUserTimezone(loginUser.getUsername(), dto.getTimezone())) {
+            return error(MessageUtils.resolve("mpt.profile.timezone.error", "保存时区偏好异常，请联系管理员"));
+        }
+        loginUser.getSysUser().setTimezone(dto.getTimezone());
         tokenService.setLoginUser(loginUser);
         return success();
     }

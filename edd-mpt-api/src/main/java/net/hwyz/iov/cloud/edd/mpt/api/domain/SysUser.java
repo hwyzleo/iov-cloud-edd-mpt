@@ -48,6 +48,11 @@ public class SysUser extends BaseEntity {
     private String lang;
 
     /**
+     * 时区偏好（IANA，如 Asia/Shanghai），EDD-MPT-DSN-CR-004
+     */
+    private String timezone;
+
+    /**
      * 用户账号
      */
     @Excel(name = "登录名称")
@@ -329,6 +334,14 @@ public class SysUser extends BaseEntity {
 
     public void setLang(String lang) {
         this.lang = lang;
+    }
+
+    public String getTimezone() {
+        return timezone;
+    }
+
+    public void setTimezone(String timezone) {
+        this.timezone = timezone;
     }
 
     @Override
